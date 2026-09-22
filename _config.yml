@@ -1,0 +1,17 @@
+# Настройка сборки GitHub Pages.
+#
+# Pages публикует корень ветки ЦЕЛИКОМ, и Jekyll вдобавок рендерит каждый .md
+# во вторую копию .html. До 22.09.2026 из-за этого с vladlen00.github.io/cycle/
+# отдавались CLAUDE.md, HANDOVER.md и исходник серверной функции
+# edge-functions/cycles-api/index.ts.
+#
+# Заметки и серверный код переехали в приватный biohack-tracker, docs/cycle/.
+# Список ниже - второй слой: если файл вернётся, на боевой адрес он не попадёт.
+
+exclude:
+  - CLAUDE.md
+  - HANDOVER.md
+  - SECURITY.md
+  - README.md
+  - edge-functions
+  - db
