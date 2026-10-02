@@ -2,6 +2,33 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
+<!-- ВОЗВРАТ НА ПЛАТФОРМУ (02.10.2026, только веб). app.irenabio.com открывает практику с
+     #irena_token=...&irena_return=<адрес>, метка внутри дня - с адресом этого дня. Адрес
+     запоминаем в sessionStorage по ключу аппа и снимаем из адресной строки.
+     Вход с токеном БЕЗ адреса (из студии) стирает сохранённый, иначе «назад» увёл бы
+     в давний день вместо студии.
+     Принимаем только https://app.irenabio.com/. В Телеграме токена в хэше нет - no-op. -->
+<script>
+(function () {
+  try {
+    var raw = (location.hash || "").replace(/^#/, "");
+    if (!raw) return;
+    var p = new URLSearchParams(raw);
+    if (!p.get("irena_token")) return;
+    var key = "irena_return:" + location.pathname.split("/")[1];
+    var r = p.get("irena_return") || "";
+    if (r.indexOf("https://app.irenabio.com/") === 0) sessionStorage.setItem(key, r);
+    else sessionStorage.removeItem(key);
+    if (p.has("irena_return")) {
+      p.delete("irena_return");
+      history.replaceState(null, "", location.pathname + location.search + "#" + p.toString());
+    }
+  } catch (e) {}
+})();
+function irenaReturnUrl() {
+  try { return sessionStorage.getItem("irena_return:" + location.pathname.split("/")[1]) || ""; } catch (e) { return ""; }
+}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="description" content="Трекер менструального цикла. Студия Ирены Пол.">
 <title>Цикл</title>
@@ -17,7 +44,7 @@
 <div class="app" hidden>
   <!-- Возврат в веб-приложение. Скрыта по умолчанию; показывается только при веб-заходе
        (нет Telegram initData). В Телеграме остаётся скрытой - возврат там родной. -->
-  <button id="appBackBtn" type="button" onclick="location.href='https://app.irenabio.com'"
+  <button id="appBackBtn" type="button" onclick="location.href=irenaReturnUrl()||'https://app.irenabio.com'"
     style="display:none;align-items:center;gap:6px;margin:12px 16px 0;padding:8px 14px;background:#f3ebe2;border:1px solid #e6d8cc;border-radius:12px;color:#7a5c56;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">← В приложение</button>
   <main class="app-main">
     <section class="screen is-active" data-screen="main">
