@@ -84,7 +84,7 @@ a { color: inherit; text-decoration: none; }
 
 html, body {
   width: 100%;
-  min-height: 100vh;
+  min-height: 100%;
   background: var(--bg-primary);
   color: var(--text-primary);
   font-family: var(--font-body);
@@ -114,16 +114,28 @@ html, body {
 
 /* === 5. Layout === */
 
+/* Приложение прибито к видимому окну (04.12.2026). Было height: 100svh при body min-height: 100vh:
+   на айфоне, когда панель Safari спрятана, окно выше 100svh на ~80 px. Отсюда пустой подвал под меню,
+   прокрутка всей страницы (кнопка «← В приложение» уезжала вверх) и «+», привязанная к окну, а не к
+   меню, наезжала на «История». inset: 0 равен видимому окну при любой панели, прокручивается только .app-main. */
 .app {
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  height: 100svh;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   max-width: 420px;
   margin: 0 auto;
   background: var(--bg-primary);
-  position: relative;
   overflow: hidden;
+}
+
+/* «← В приложение» (только веб): над прокруткой, не сжимается, ниже выреза экрана. */
+#appBackBtn {
+  flex-shrink: 0;
+  margin-top: max(12px, env(safe-area-inset-top)) !important;
 }
 
 .app-header {
@@ -428,8 +440,9 @@ html, body {
 }
 
 /* Плавающая кнопка "добавить" (Календарь / История) */
+/* absolute внутри .app: «+» стоит над меню приложения, а не над краем окна. */
 .fab-add {
-  position: fixed;
+  position: absolute;
   right: max(env(safe-area-inset-right), var(--space-md));
   bottom: calc(76px + env(safe-area-inset-bottom));
   width: 56px;
